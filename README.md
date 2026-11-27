@@ -12,7 +12,6 @@ Habitify focuses on reliable backend engineering: HttpOnly cookie JWT authentica
   - [hari7niv (HARI NIVEDHAN P)](https://github.com/hari7niv)
   - [lokesh230307 (Lokesh S)](https://github.com/lokesh230307)
   - [Shailesh-github3 (Shailesh Kumar G)](https://github.com/Shailesh-github3/)
-- **Subsequent Individual Refactor & Backend Hardening**: Revisited and refactored by [Shailesh-github3](https://github.com/Shailesh-github3/) to turn the initial prototype into a structured, tested, production-oriented MERN application—replacing plaintext auth and task-list schemas with proper authentication, authorization, daily habit logs, streak calculations, automated tests, and a minimal white UI.
 
 ---
 
@@ -26,7 +25,7 @@ Habitify focuses on reliable backend engineering: HttpOnly cookie JWT authentica
 | **Testing & Quality** | Node.js built-in test runner (`node:test`), isolated `mongod` test harness, ESLint 9 |
 | **Deployment Target** | Vercel (Frontend + `/api/*` rewrite) + Render (Backend) + MongoDB Atlas |
 
----
+---a
 
 ## Architecture Overview
 
@@ -103,7 +102,7 @@ sequenceDiagram
 
 ---
 
-## Architectural Decisions: Why, Pros, Cons & Future Improvements
+## Architectural Decisions:
 
 ### 1. HttpOnly Cookie JWT + Same-Origin Proxy/Rewrite (instead of `localStorage`)
 - **Why**: Storing JWTs in `localStorage` exposes them to any XSS script. Putting the JWT in an `HttpOnly` cookie prevents JavaScript from reading the token, while Vite's `server.proxy` (dev) and Vercel's `/api/*` rewrite (prod) keep frontend and backend on the **same origin** so `SameSite=Lax` cookies work reliably without third-party cookie blocking.
