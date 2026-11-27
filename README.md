@@ -25,7 +25,6 @@ Habitify focuses on reliable backend engineering: HttpOnly cookie JWT authentica
 | **Testing & Quality** | Node.js built-in test runner (`node:test`), isolated `mongod` test harness, ESLint 9 |
 | **Deployment Target** | Vercel (Frontend + `/api/*` rewrite) + Render (Backend) + MongoDB Atlas |
 
----a
 
 ## Architecture Overview
 
