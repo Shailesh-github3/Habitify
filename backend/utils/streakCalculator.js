@@ -8,6 +8,17 @@ function getUtcToday() {
 }
 
 /**
+ * Resolve a client-supplied YYYY-MM-DD date (e.g. user's local "today"),
+ * falling back to UTC today when omitted. Returns null if invalid.
+ */
+function resolveClientDate(rawDate) {
+  if (rawDate === undefined || rawDate === '') {
+    return getUtcToday();
+  }
+  return isValidDateString(rawDate) ? rawDate : null;
+}
+
+/**
  * Shift a YYYY-MM-DD string by `deltaDays` using UTC arithmetic (DST-safe).
  */
 function addDays(dateStr, deltaDays) {
@@ -73,6 +84,7 @@ function calculateStreaks(dates, todayStr = getUtcToday()) {
 
 module.exports = {
   getUtcToday,
+  resolveClientDate,
   addDays,
   getLastNDates,
   calculateStreaks,

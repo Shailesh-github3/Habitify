@@ -1,15 +1,7 @@
 const Habit = require('../models/Habit');
 const HabitLog = require('../models/HabitLog');
-const { isValidDateString, validateHabitPayload } = require('../utils/validators');
-const { calculateStreaks, getUtcToday } = require('../utils/streakCalculator');
-
-function resolveToday(req) {
-  const candidate = req.query.today || req.body?.today;
-  if (candidate !== undefined) {
-    return isValidDateString(candidate) ? candidate : null;
-  }
-  return getUtcToday();
-}
+const { validateHabitPayload } = require('../utils/validators');
+const { calculateStreaks, resolveClientDate } = require('../utils/streakCalculator');
 
 /**
  * Fetch active or archived habits for the authenticated user,
@@ -18,8 +10,8 @@ function resolveToday(req) {
 async function getHabits(req, res, next) {
   try {
     const showArchived = req.query.archived === 'true';
-    const targetDate = req.query.date || getUtcToday();
-    if (!isValidDateString(targetDate)) {
+    const targetDate = resolveClientDate(req.query.date ?? req.query.today);
+    if (!targetDate) {
       return res.status(400).json({ message: 'Invalid date format; use YYYY-MM-DD' });
     }
 
@@ -142,79 +134,9 @@ async function deleteHabit(req, res, next) {
   }
 }
 
-/**
- * Idempotently mark a habit as completed on :date (YYYY-MM-DD).
- * Rejects future dates and archived habits.
- */
-async function markHabitComplete(req, res, next) {
-  try {
-    const { id, date } = req.params;
-    if (!isValidDateString(date)) {
-      return res.status(400).json({ message: 'Date must be a valid YYYY-MM-DD date' });
-    }
-
-    const today = resolveToday(req);
-    if (!today) {
-      return res.status(400).json({ message: 'today must be a valid YYYY-MM-DD date' });
-    }
-
-    if (date > today) {
-      return res.status(400).json({ message: 'Cannot log completion for a future date' });
-    }
-
-    const habit = await Habit.findOne({ _id: id, userId: req.user.id });
-    if (!habit) {
-      return res.status(404).json({ message: 'Habit not found' });
-    }
-
-    if (habit.isArchived) {
-      return res.status(400).json({ message: 'Cannot complete an archived habit' });
-    }
-
-    await HabitLog.findOneAndUpdate(
-      { habitId: habit._id, userId: req.user.id, date },
-      { $setOnInsert: { habitId: habit._id, userId: req.user.id, date } },
-      { upsert: true, new: true }
-    );
-
-    res.status(200).json({ habitId: habit._id, date, completed: true });
-  } catch (err) {
-    next(err);
-  }
-}
-
-/**
- * Idempotently remove a habit's completion record for :date (YYYY-MM-DD).
- */
-async function unmarkHabitComplete(req, res, next) {
-  try {
-    const { id, date } = req.params;
-    if (!isValidDateString(date)) {
-      return res.status(400).json({ message: 'Date must be a valid YYYY-MM-DD date' });
-    }
-
-    const habit = await Habit.findOne({ _id: id, userId: req.user.id });
-    if (!habit) {
-      return res.status(404).json({ message: 'Habit not found' });
-    }
-
-    await HabitLog.deleteOne({
-      habitId: habit._id,
-      userId: req.user.id,
-      date,
-    });
-
-    res.status(200).json({ habitId: habit._id, date, completed: false });
-  } catch (err) {
-    next(err);
-  }
-}
-
 module.exports = {
   getHabits,
   createHabit,
   updateHabit,
   deleteHabit,
-  markHabitComplete,
-  unmarkHabitComplete,
 };

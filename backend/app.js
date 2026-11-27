@@ -5,12 +5,15 @@ const authRoutes = require('./routes/authRoutes');
 const habitRoutes = require('./routes/habitRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 const { verifyCsrf } = require('./middleware/csrfMiddleware');
+const { securityHeaders } = require('./middleware/securityHeaders');
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
 
 const app = express();
 
 // Trust the first reverse proxy (Render) for rate limiting and HTTPS cookies
 app.set('trust proxy', 1);
+
+app.use(securityHeaders);
 
 app.use(cors({
   origin: process.env.CLIENT_URL || 'http://localhost:5173',

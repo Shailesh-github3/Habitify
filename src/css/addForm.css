@@ -1,69 +1,366 @@
-.form {
+.create-habit-page {
   width: 100%;
-  max-width: 540px;
-  padding: 28px;
-  background-color: #ffffff;
-  color: #111827;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  display: flex;
+  justify-content: center;
+  padding: 8px 0 24px 0;
 }
 
-.form h1 {
-  margin: 0 0 20px 0;
-  font-size: 22px;
+.create-habit-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+}
+
+.create-habit-card {
+  position: relative;
+  background-color: var(--bg-surface-lowest);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.create-habit-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.new-routine-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background-color: var(--bg-surface-container);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.new-routine-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background-color: var(--primary);
+}
+
+.step-indicator {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+
+.create-habit-title {
+  margin: 6px 0 4px 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 32px;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.create-habit-subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.habit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.form-label-row label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.required-star {
+  color: var(--error);
+}
+
+.form-hint {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.input-icon-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-left-icon {
+  position: absolute;
+  left: 12px;
+  font-size: 18px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.select-right-icon {
+  position: absolute;
+  right: 10px;
+  font-size: 18px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.form-control {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px 0 38px;
+  border-radius: var(--radius-lg);
+  border: 1px solid transparent;
+  background-color: var(--bg-surface-low);
+  color: var(--text-primary);
+  font-size: 14px;
+  outline: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-control.is-select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: none;
+  padding-right: 34px;
+  cursor: pointer;
+}
+
+.form-control::placeholder {
+  color: var(--text-muted);
+}
+
+.form-control:focus {
+  background-color: var(--bg-surface-lowest);
+  border-color: var(--primary-container);
+  box-shadow: var(--shadow-sm);
+}
+
+.form-textarea {
+  width: 100%;
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  border: 1px solid transparent;
+  background-color: var(--bg-surface-low);
+  color: var(--text-primary);
+  font-size: 14px;
+  resize: none;
+  outline: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-textarea::placeholder {
+  color: var(--text-muted);
+}
+
+.form-textarea:focus {
+  background-color: var(--bg-surface-lowest);
+  border-color: var(--primary-container);
+  box-shadow: var(--shadow-sm);
+}
+
+.form-row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.frequency-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-surface-container);
+}
+
+.frequency-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.frequency-banner-left .material-symbols-outlined {
+  font-size: 18px;
+  color: var(--primary);
+}
+
+.frequency-badge {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background-color: var(--bg-surface-lowest);
+  color: var(--text-muted);
+}
+
+.form-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.btn-cancel-ghost {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: var(--radius-lg);
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn-cancel-ghost:hover {
+  background-color: var(--bg-surface-container);
+  color: var(--text-primary);
+}
+
+.btn-submit-primary {
+  height: 40px;
+  padding: 0 20px;
+  border-radius: var(--radius-lg);
+  border: none;
+  background-color: var(--primary-container);
+  color: var(--on-primary);
+  font-size: 14px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: opacity 0.15s ease, transform 0.1s ease, background-color 0.15s ease;
+}
+
+.btn-submit-primary.success {
+  background-color: var(--secondary);
+}
+
+.btn-submit-primary:disabled {
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
+.tip-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-surface-low);
+}
+
+.tip-callout .material-symbols-outlined {
+  font-size: 20px;
+  color: var(--tertiary-container);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.tip-callout p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--text-secondary);
+}
+
+.tip-callout strong {
+  color: var(--text-primary);
   font-weight: 600;
 }
 
-.form label {
-  display: block;
-  font-size: 13px;
+.live-sync-footer-card {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-xl);
+  background-color: var(--bg-surface-low);
+  border: 1px solid var(--card-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.live-sync-footer-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.live-sync-icon-box {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-lg);
+  background-color: rgba(0, 92, 85, 0.1);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.live-sync-icon-box .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.live-sync-title {
+  font-size: 12px;
   font-weight: 500;
-  color: #374151;
-  margin-bottom: 6px;
+  color: var(--text-primary);
 }
 
-.form input,
-.form select,
-.form textarea {
-  width: 100%;
-  padding: 9px 12px;
-  margin-bottom: 16px;
-  border: 1px solid #d1d5db;
-  color: #111827;
-  border-radius: 6px;
-  font-size: 14px;
-  background-color: #ffffff;
+.live-sync-subtitle {
+  font-size: 11px;
+  color: var(--text-muted);
 }
 
-.form input:focus,
-.form textarea:focus,
-.form select:focus {
-  border-color: #0f766e;
-  outline: none;
+.live-sync-tag {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--primary);
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  background-color: rgba(156, 242, 232, 0.35);
 }
 
-.form textarea {
-  min-height: 84px;
-  resize: vertical;
-}
+@media (max-width: 640px) {
+  .form-row-2 {
+    grid-template-columns: 1fr;
+  }
 
-.form input[type="submit"] {
-  background-color: #0f766e;
-  color: #ffffff;
-  border: none;
-  cursor: pointer;
-  padding: 10px 18px;
-  font-weight: 500;
-  font-size: 14px;
-  margin-bottom: 0;
-  transition: background-color 0.15s ease;
-}
-
-.form input[type="submit"]:hover {
-  background-color: #0d665f;
-}
-
-.form input[type="submit"]:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+  .create-habit-card {
+    padding: 20px;
+  }
 }

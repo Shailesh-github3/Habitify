@@ -1,6 +1,6 @@
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
-const { calculateStreaks, addDays, getLastNDates } = require('../utils/streakCalculator');
+const { calculateStreaks, addDays, getLastNDates, resolveClientDate, getUtcToday } = require('../utils/streakCalculator');
 
 describe('Streak Calculator Unit Tests', () => {
   it('returns 0 streaks for empty or invalid input', () => {
@@ -39,5 +39,13 @@ describe('Streak Calculator Unit Tests', () => {
       calculateStreaks(['2026-11-26', '2026-11-26', '2026-11-27'], '2026-11-27'),
       { currentStreak: 2, bestStreak: 2 }
     );
+  });
+
+  it('resolveClientDate prefers valid client date, falls back to UTC today, and rejects invalid', () => {
+    assert.equal(resolveClientDate('2026-11-27'), '2026-11-27');
+    assert.equal(resolveClientDate(undefined), getUtcToday());
+    assert.equal(resolveClientDate(''), getUtcToday());
+    assert.equal(resolveClientDate('2026-02-30'), null);
+    assert.equal(resolveClientDate('not-a-date'), null);
   });
 });

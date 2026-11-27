@@ -6,9 +6,11 @@ const {
   createHabit,
   updateHabit,
   deleteHabit,
+} = require('../controllers/habitController');
+const {
   markHabitComplete,
   unmarkHabitComplete,
-} = require('../controllers/habitController');
+} = require('../controllers/completionController');
 
 const router = express.Router();
 

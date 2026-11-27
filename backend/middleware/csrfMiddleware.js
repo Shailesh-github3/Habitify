@@ -2,6 +2,24 @@ const crypto = require('crypto');
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
+function getCsrfCookieOptions() {
+  return {
+    httpOnly: false,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+  };
+}
+
+/**
+ * Generate and set a fresh csrfToken cookie (used on login/register to rotate tokens).
+ */
+function rotateCsrfCookie(res) {
+  const token = crypto.randomBytes(32).toString('hex');
+  res.cookie('csrfToken', token, getCsrfCookieOptions());
+  return token;
+}
+
 /**
  * Ensure a readable csrfToken cookie exists for double-submit CSRF protection.
  */
@@ -10,14 +28,14 @@ function ensureCsrfCookie(req, res) {
     return req.cookies.csrfToken;
   }
 
-  const token = crypto.randomBytes(32).toString('hex');
-  res.cookie('csrfToken', token, {
-    httpOnly: false,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    path: '/',
-  });
-  return token;
+  return rotateCsrfCookie(res);
+}
+
+/**
+ * Clear the csrfToken cookie on logout using matching cookie attributes.
+ */
+function clearCsrfCookie(res) {
+  res.clearCookie('csrfToken', getCsrfCookieOptions());
 }
 
 /**
@@ -44,4 +62,4 @@ function verifyCsrf(req, res, next) {
   next();
 }
 
-module.exports = { ensureCsrfCookie, verifyCsrf };
+module.exports = { ensureCsrfCookie, rotateCsrfCookie, clearCsrfCookie, verifyCsrf };

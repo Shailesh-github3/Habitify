@@ -8,6 +8,7 @@ process.env.JWT_EXPIRES_IN = '1d';
 const app = require('../app');
 const User = require('../models/User');
 const Habit = require('../models/Habit');
+const HabitLog = require('../models/HabitLog');
 
 function extractCookies(res) {
   const setCookies = res.headers.getSetCookie ? res.headers.getSetCookie() : [];
@@ -48,6 +49,7 @@ describe('Auth, CSRF & User Data Isolation Integration Tests', () => {
   beforeEach(async () => {
     await User.deleteMany({});
     await Habit.deleteMany({});
+    await HabitLog.deleteMany({});
   });
 
   async function registerUser(username, password) {
@@ -109,6 +111,18 @@ describe('Auth, CSRF & User Data Isolation Integration Tests', () => {
     });
     assert.equal(noCsrf.status, 403);
 
+    // Incorrect X-CSRF-Token should fail with 403
+    const badCsrf = await fetch(`${baseUrl}/api/habits`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Cookie: cookieHeader,
+        'X-CSRF-Token': 'wrong-csrf-token',
+      },
+      body: JSON.stringify({ title: 'Drink water' }),
+    });
+    assert.equal(badCsrf.status, 403);
+
     // Matching X-CSRF-Token should succeed with 201
     const withCsrf = await fetch(`${baseUrl}/api/habits`, {
       method: 'POST',
@@ -120,6 +134,25 @@ describe('Auth, CSRF & User Data Isolation Integration Tests', () => {
       body: JSON.stringify({ title: 'Drink water' }),
     });
     assert.equal(withCsrf.status, 201);
+  });
+
+  it('rotates CSRF token on login even when an old csrfToken cookie is sent', async () => {
+    const reg = await registerUser('alice', 'secret123');
+    const oldCsrf = reg.cookies.map.csrfToken;
+    assert.ok(oldCsrf);
+
+    const loginRes = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Cookie: `csrfToken=${oldCsrf}`,
+      },
+      body: JSON.stringify({ username: 'alice', password: 'secret123' }),
+    });
+    assert.equal(loginRes.status, 200);
+    const loginCookies = extractCookies(loginRes);
+    assert.ok(loginCookies.map.csrfToken);
+    assert.notEqual(loginCookies.map.csrfToken, oldCsrf);
   });
 
   it('enforces strict user data isolation (prevents IDOR)', async () => {
@@ -166,9 +199,52 @@ describe('Auth, CSRF & User Data Isolation Integration Tests', () => {
       },
     });
     assert.equal(bobDelete.status, 404);
+
+    // Alice marks her habit complete
+    const aliceComplete = await fetch(
+      `${baseUrl}/api/habits/${aliceHabit._id}/completions/2026-11-27?today=2026-11-27`,
+      {
+        method: 'PUT',
+        headers: {
+          Cookie: buildCookieHeader(alice.cookies.map),
+          'X-CSRF-Token': alice.cookies.map.csrfToken,
+        },
+      }
+    );
+    assert.equal(aliceComplete.status, 200);
+
+    // Bob cannot mark or unmark Alice's habit completion
+    const bobComplete = await fetch(
+      `${baseUrl}/api/habits/${aliceHabit._id}/completions/2026-11-26?today=2026-11-27`,
+      {
+        method: 'PUT',
+        headers: {
+          Cookie: buildCookieHeader(bob.cookies.map),
+          'X-CSRF-Token': bob.cookies.map.csrfToken,
+        },
+      }
+    );
+    assert.equal(bobComplete.status, 404);
+
+    const bobUncomplete = await fetch(
+      `${baseUrl}/api/habits/${aliceHabit._id}/completions/2026-11-27`,
+      {
+        method: 'DELETE',
+        headers: {
+          Cookie: buildCookieHeader(bob.cookies.map),
+          'X-CSRF-Token': bob.cookies.map.csrfToken,
+        },
+      }
+    );
+    assert.equal(bobUncomplete.status, 404);
+
+    // Alice's completion data remains unchanged
+    const logs = await HabitLog.find({ habitId: aliceHabit._id });
+    assert.equal(logs.length, 1);
+    assert.equal(logs[0].date, '2026-11-27');
   });
 
-  it('clears session cookie on logout', async () => {
+  it('clears session and CSRF cookies on logout', async () => {
     const { cookies } = await registerUser('alice', 'secret123');
 
     const meBefore = await fetch(`${baseUrl}/api/auth/me`, {
@@ -186,5 +262,6 @@ describe('Auth, CSRF & User Data Isolation Integration Tests', () => {
     assert.equal(logoutRes.status, 200);
     const cleared = extractCookies(logoutRes);
     assert.equal(cleared.map.token, '');
+    assert.equal(cleared.map.csrfToken, '');
   });
 });

@@ -1,15 +1,18 @@
 const Habit = require('../models/Habit');
 const HabitLog = require('../models/HabitLog');
-const { isValidDateString } = require('../utils/validators');
-const { calculateStreaks, getLastNDates, getUtcToday } = require('../utils/streakCalculator');
+const {
+  calculateStreaks,
+  getLastNDates,
+  resolveClientDate,
+} = require('../utils/streakCalculator');
 
 /**
  * Return real-time dashboard metrics for the authenticated user.
  */
 async function getDashboardSummary(req, res, next) {
   try {
-    const today = req.query.today || getUtcToday();
-    if (!isValidDateString(today)) {
+    const today = resolveClientDate(req.query.today);
+    if (!today) {
       return res.status(400).json({ message: 'today must be a valid YYYY-MM-DD date' });
     }
 
@@ -21,11 +24,13 @@ async function getDashboardSummary(req, res, next) {
     const totalActive = activeHabits.length;
     const habitIds = activeHabits.map((h) => h._id);
     const weekDates = getLastNDates(today, 7);
+    const earliestWeekDate = weekDates[0];
 
     const logs = totalActive > 0
       ? await HabitLog.find({
           userId: req.user.id,
           habitId: { $in: habitIds },
+          date: { $gte: earliestWeekDate, $lte: today },
         })
           .select('habitId date')
           .lean()
@@ -38,6 +43,26 @@ async function getDashboardSummary(req, res, next) {
       if (!logsByHabit.has(hKey)) logsByHabit.set(hKey, []);
       logsByHabit.get(hKey).push(log.date);
       countByDate.set(log.date, (countByDate.get(log.date) || 0) + 1);
+    }
+
+    // Only fetch older logs for habits whose streak touches the start of the 7-day window
+    const streakExtensionCandidates = activeHabits
+      .filter((h) => (logsByHabit.get(h._id.toString()) || []).includes(earliestWeekDate))
+      .map((h) => h._id);
+
+    if (streakExtensionCandidates.length > 0) {
+      const earlierLogs = await HabitLog.find({
+        userId: req.user.id,
+        habitId: { $in: streakExtensionCandidates },
+        date: { $lt: earliestWeekDate },
+      })
+        .select('habitId date')
+        .lean();
+
+      for (const log of earlierLogs) {
+        const hKey = log.habitId.toString();
+        logsByHabit.get(hKey).push(log.date);
+      }
     }
 
     const completedToday = countByDate.get(today) || 0;

@@ -137,4 +137,99 @@ describe('Daily Completions & Dashboard Summary Integration Tests', () => {
     });
     assert.equal(archivedRes.status, 400);
   });
+
+  it('respects explicit client local today across UTC boundaries', async () => {
+    const createRes = await fetch(`${baseUrl}/api/habits`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({ title: 'Hydrate' }),
+    });
+    const habit = await createRes.json();
+
+    // Client in a positive timezone where local date is 2099-01-02
+    const localTodayRes = await fetch(
+      `${baseUrl}/api/habits/${habit._id}/completions/2099-01-02?today=2099-01-02`,
+      { method: 'PUT', headers: authHeaders }
+    );
+    assert.equal(localTodayRes.status, 200);
+
+    // Date beyond client local today is rejected
+    const localFutureRes = await fetch(
+      `${baseUrl}/api/habits/${habit._id}/completions/2099-01-03?today=2099-01-02`,
+      { method: 'PUT', headers: authHeaders }
+    );
+    assert.equal(localFutureRes.status, 400);
+  });
+
+  it('returns zeroed dashboard summary for user with no habits', async () => {
+    const dashRes = await fetch(`${baseUrl}/api/dashboard/summary?today=2026-11-27`, {
+      headers: authHeaders,
+    });
+    const dash = await dashRes.json();
+    assert.equal(dashRes.status, 200);
+    assert.equal(dash.totalActive, 0);
+    assert.equal(dash.completedToday, 0);
+    assert.equal(dash.remainingToday, 0);
+    assert.equal(dash.completionRateToday, 0);
+    assert.equal(dash.longestCurrentStreak, 0);
+    assert.equal(dash.weeklyProgress.length, 7);
+    assert.ok(dash.weeklyProgress.every((d) => d.completed === 0));
+  });
+
+  it('restricts dashboard 7-day chart to window while preserving >7 day streaks and user isolation', async () => {
+    const createRes = await fetch(`${baseUrl}/api/habits`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({ title: 'Meditate' }),
+    });
+    const habit = await createRes.json();
+
+    // 9-day consecutive streak ending 2026-11-27 (includes 2026-11-19 and 2026-11-20 outside 7-day window)
+    const streakDates = [
+      '2026-11-19', '2026-11-20', '2026-11-21', '2026-11-22',
+      '2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27',
+    ];
+    for (const d of streakDates) {
+      await fetch(`${baseUrl}/api/habits/${habit._id}/completions/${d}?today=2026-11-27`, {
+        method: 'PUT',
+        headers: authHeaders,
+      });
+    }
+
+    // Another user logs completions that must not affect this user's dashboard
+    const otherRes = await fetch(`${baseUrl}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: 'otheruser', password: 'password123' }),
+    });
+    const otherCookies = parseCookies(otherRes);
+    const otherHeaders = {
+      'Content-Type': 'application/json',
+      Cookie: `token=${otherCookies.token}; csrfToken=${otherCookies.csrfToken}`,
+      'X-CSRF-Token': otherCookies.csrfToken,
+    };
+    const otherHabitRes = await fetch(`${baseUrl}/api/habits`, {
+      method: 'POST',
+      headers: otherHeaders,
+      body: JSON.stringify({ title: 'Other habit' }),
+    });
+    const otherHabit = await otherHabitRes.json();
+    await fetch(`${baseUrl}/api/habits/${otherHabit._id}/completions/2026-11-27?today=2026-11-27`, {
+      method: 'PUT',
+      headers: otherHeaders,
+    });
+
+    const dashRes = await fetch(`${baseUrl}/api/dashboard/summary?today=2026-11-27`, {
+      headers: authHeaders,
+    });
+    const dash = await dashRes.json();
+    assert.equal(dashRes.status, 200);
+    assert.equal(dash.totalActive, 1);
+    assert.equal(dash.completedToday, 1);
+    assert.equal(dash.longestCurrentStreak, 9);
+    assert.equal(dash.weeklyProgress.length, 7);
+    assert.equal(dash.weeklyProgress[0].fullDate, '2026-11-21');
+    assert.equal(dash.weeklyProgress[6].fullDate, '2026-11-27');
+    assert.ok(dash.weeklyProgress.every((d) => d.completed === 1));
+  });
 });

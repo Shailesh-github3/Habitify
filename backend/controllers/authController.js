@@ -1,8 +1,21 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
-const { ensureCsrfCookie } = require('../middleware/csrfMiddleware');
+const {
+  ensureCsrfCookie,
+  rotateCsrfCookie,
+  clearCsrfCookie,
+} = require('../middleware/csrfMiddleware');
 
 const COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
+function getAuthCookieOptions() {
+  return {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+  };
+}
 
 function signToken(user) {
   return jwt.sign(
@@ -12,16 +25,14 @@ function signToken(user) {
   );
 }
 
-function setAuthCookies(req, res, user) {
+function setAuthCookies(_req, res, user) {
   const token = signToken(user);
   res.cookie('token', token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    ...getAuthCookieOptions(),
     maxAge: COOKIE_MAX_AGE_MS,
-    path: '/',
   });
-  ensureCsrfCookie(req, res);
+  // Always rotate CSRF token on authentication state changes
+  rotateCsrfCookie(res);
 }
 
 async function register(req, res, next) {
@@ -68,12 +79,8 @@ async function login(req, res, next) {
 }
 
 function logout(_req, res) {
-  res.clearCookie('token', {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    path: '/',
-  });
+  res.clearCookie('token', getAuthCookieOptions());
+  clearCsrfCookie(res);
   res.status(200).json({ message: 'Logged out' });
 }
 

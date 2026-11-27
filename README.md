@@ -2,7 +2,46 @@
 
 A clean, full-stack daily habit tracker built with the **MERN stack** (MongoDB, Express.js, React, Node.js).
 
-Habitify focuses on reliable backend engineering: HttpOnly cookie JWT authentication, CSRF protection, strict user data isolation, idempotent daily completion tracking, DST-safe streak calculations, and automated integration tests.
+Habitify focuses on reliable backend engineering and a calm, distraction-free UI: HttpOnly cookie JWT authentication, rotating CSRF protection, strict user data isolation, idempotent daily completion tracking, DST-safe streak calculations, Light & Dark Mode, and automated integration tests.
+
+---
+
+## Features
+
+- **Authentication & Security**: Username/password registration and login, `bcryptjs` password hashing, `HttpOnly` JWT cookies, rotating double-submit CSRF tokens, rate-limited auth endpoints, and strict `req.user.id` resource isolation.
+- **Daily Habit Management**: Create, edit, archive, restore, and delete daily habits with category, priority (`low` / `medium` / `high`), description, and start date.
+- **Idempotent Completions & Streaks**: Toggle today's completion with database-level duplicate prevention (`{ habitId, date }` unique index) and automatic current & best streak calculation.
+- **Dashboard & Analytics**: Real-time completed/remaining counts, completion rate, top active streak, 7-day completion bar chart, and priority distribution breakdown.
+- **Light & Dark Mode**: Full theme system with `localStorage` persistence, system preference fallback, and zero-flash initialization.
+
+---
+
+## Screenshots
+
+> Captured from the running application using a local demo account (`habitify_demo` available for local testing).
+
+### Authentication
+![Habitify Login](docs/screenshots/login-light.png)
+
+### Today's Habits
+![Today's Habits (Light Mode)](docs/screenshots/habits-light.png)
+
+### Dashboard
+![Dashboard (Light Mode)](docs/screenshots/dashboard-light.png)
+
+### Create Habit
+![Create Habit (Light Mode)](docs/screenshots/create-habit-light.png)
+
+### Profile
+![Profile (Light Mode)](docs/screenshots/profile-light.png)
+
+### Dark Mode
+
+**Today's Habits (Dark Mode)**
+![Today's Habits (Dark Mode)](docs/screenshots/habits-dark.png)
+
+**Dashboard (Dark Mode)**
+![Dashboard (Dark Mode)](docs/screenshots/dashboard-dark.png)
 
 ---
 
@@ -126,7 +165,7 @@ sequenceDiagram
 - **No email / password reset flow**: `User` currently uses `username` + `password` only.
 - **No refresh token rotation / token revocation list**: Logging out clears the cookie client-side, while existing JWTs remain valid until `JWT_EXPIRES_IN` expires.
 - **Daily habits only**: Custom weekday schedules (e.g., Mon/Wed/Fri) and weekly frequency targets are deferred.
-- **Frontend automated tests**: Backend has 23 automated unit/integration tests; React component tests (Vitest + Testing Library) are not yet added.
+- **Frontend automated tests**: Backend has 29 automated unit/integration tests; React component tests (Vitest + Testing Library) are not yet added.
 
 ---
 
