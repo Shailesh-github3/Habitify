@@ -1,4 +1,23 @@
 .App {
   display: flex;
-  background-color: 	#F8F9FA;
+  min-height: 100vh;
+  background-color: #ffffff;
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+  padding: 32px 40px;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+@media (max-width: 768px) {
+  .App {
+    flex-direction: column;
+  }
+
+  .main-content {
+    padding: 20px 16px;
+  }
 }

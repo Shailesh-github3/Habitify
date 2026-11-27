@@ -1,11 +1,38 @@
 .good {
-  margin-left: 20%;
-  padding: 20px;
-  width: 80%;
+  width: 100%;
 }
+
 .good h1 {
-  text-align: center;
-  color: #2D3436;
-  font-size: 36px;
-  margin-bottom: 20px;
+  color: #111827;
+  font-size: 24px;
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.good hr {
+  border: none;
+  border-top: 1px solid #e5e7eb;
+  margin: 16px 0 24px 0;
+}
+
+.good button[type="button"] {
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+  background-color: #ffffff;
+  color: #374151;
+  cursor: pointer;
+}
+
+.good button[type="button"]:hover {
+  background-color: #f9fafb;
+}
+
+.box-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
 }

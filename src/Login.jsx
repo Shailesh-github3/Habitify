@@ -1,18 +1,20 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "./context/AuthContext";
 import "./css/login.css";
 
 function Login() {
   const [form, setForm] = useState({ username: "", password: "" });
   const [error, setError] = useState("");
-  const [isRegistering, setIsRegistering] = useState(false); 
+  const [isRegistering, setIsRegistering] = useState(false);
   const navigate = useNavigate();
+  const { user, login, register } = useAuth();
 
   useEffect(() => {
-    if (localStorage.getItem("username")) {
+    if (user) {
       navigate("/dashboard");
     }
-  }, [navigate]);
+  }, [user, navigate]);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -20,26 +22,17 @@ function Login() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const endpoint = isRegistering ? "register" : "login";
+    setError("");
 
     try {
-      const res = await fetch(`http://localhost:3000/${endpoint}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        setError(data.message || "Something went wrong.");
-        return;
+      if (isRegistering) {
+        await register(form);
+      } else {
+        await login(form);
       }
-
-      localStorage.setItem("username", data.username);
       navigate("/dashboard");
     } catch (err) {
-      setError("Server error. Try again later.");
+      setError(err.message || "Server error. Try again later.");
     }
   };
 

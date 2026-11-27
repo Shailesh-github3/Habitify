@@ -1,101 +1,101 @@
 .box {
-    /* Updated background color */
-    background-color: #FFFFFF;
-    border: #DFE6E9 solid 1px;
-    border-radius: 8px;
-    padding: 20px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); /* More prominent shadow */
-    display: flex; /* Use flexbox to easily put content and button at ends */
-    flex-direction: column; /* Stack content vertically */
-    justify-content: space-between; /* Pushes content up and button down */
-    min-height: 180px;
-    margin-bottom: 30px;
-    margin-top: 25px; /* Ensure a minimum height for consistency */
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
 }
 
 .box-content {
-    flex-grow: 1; /* Allows content to take up available space */
+  flex-grow: 1;
 }
 
 .box-content h2 {
-    margin-top: 0; /* Remove default top margin for h2 */
-    margin-bottom: 10px;
-    font-size: 30px; /* Slightly smaller font size to match UI */
-    color: #2D3436; /* Darker text */
-    font-weight: 700; /* Slightly bolder */
+  margin: 0 0 8px 0;
+  font-size: 17px;
+  color: #111827;
+  font-weight: 600;
 }
 
 .box-content p {
-    margin: 5px 0;
-    color: #5c6163; /* Softer text color */
-    font-size:20px; /* Slightly smaller font size */
-    line-height: 1.7;
+  margin: 4px 0;
+  color: #4b5563;
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .box-content strong {
-    color: #2d2d2d;
-    font-weight: 500; /* Make labels slightly darker */
+  color: #111827;
+  font-weight: 500;
 }
 
 .priority {
-    font-weight: 200; /* Bolder */
-    padding: 2px 8px; /* Smaller padding to match tag size */
-    border-radius: 4px; /* Less rounded for a squarer tag look */
-    color: #000000;
-    text-transform: capitalize;
-    font-size: 0.8em; /* Smaller font for the tag */
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 4px;
+  text-transform: capitalize;
+  font-size: 12px;
 }
 
 .priority.low {
-    background-color: #A29BFE; 
-    color:  #2D3436;/* green */
+  background-color: #f3f4f6;
+  color: #374151;
 }
 
 .priority.medium {
-    background-color:  #74B9FF;
-    color: #2D3436; /* yellow/orange */
+  background-color: #fef3c7;
+  color: #92400e;
 }
 
 .priority.high {
-    background-color: #FF7E6D;
-    color: #FFFFFF; /* red */
+  background-color: #fee2e2;
+  color: #991b1b;
 }
 
 .box-actions {
-    margin-top: 25px; /* More space above the button */
-    text-align: right;
-    display: flex; /* Use inline-flex to align the button properly */
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px; /* Adds spacing between dropdown and button */
-  margin-top: 25px;
-}
-.box-status select {
-  padding: 8px 16px;
-  border-radius: 6px;
-  line-height: 1;
-  appearance: none; /* Helps normalize dropdown across browsers */
-  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid #f3f4f6;
 }
 
+.box-actions button {
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+  background-color: #ffffff;
+  color: #374151;
+  cursor: pointer;
+}
+
+.box-actions button:hover {
+  background-color: #f9fafb;
+}
 
 .delete-btn {
-  background-color: #FF7E6D;
-  color: white;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 0.9em;
-  font-weight: 500;
-  height: 40px; /* Match dropdown height */
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 0.2s ease;
+  background-color: #ffffff;
+  color: #b91c1c !important;
+  border-color: #fecaca !important;
 }
 
 .delete-btn:hover {
-    background-color: #d62d2d; /* Darker red on hover */
+  background-color: #fef2f2 !important;
 }
 
+form.box input,
+form.box textarea,
+form.box select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #111827;
+}

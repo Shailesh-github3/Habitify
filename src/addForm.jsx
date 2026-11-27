@@ -1,84 +1,76 @@
 import "./css/addForm.css";
 import { useState } from "react";
-import { ToastContainer, toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { apiRequest } from "./api/client";
+
+function todayLocalDate() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
 
 function AddForm() {
-
-
   const [formData, setFormData] = useState({
-    habit: "",
+    title: "",
     description: "",
+    category: "General",
     priority: "low",
-    LastDate: null
+    startDate: todayLocalDate(),
   });
-
-  const submitData = {
-  ...formData,
-  LastDate: formData.LastDate ? formData.LastDate : null
-};
+  const [feedback, setFeedback] = useState({ type: "", message: "" });
+  const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (e) => {
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value
+      [e.target.name]: e.target.value,
     });
   };
 
   const handleSubmit = async (e) => {
-  e.preventDefault();
+    e.preventDefault();
+    setFeedback({ type: "", message: "" });
+    setSubmitting(true);
 
-  const username = localStorage.getItem("username");
-
-  if (!username) {
-    alert("User not logged in!");
-    return;
-  }
-
-  const submitData = {
-    ...formData,
-    username, // include username with the habit
-    LastDate: formData.LastDate || null
-  };
-
-  try {
-    const res = await fetch("http://localhost:3000/add-list", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(submitData)
-    });
-
-    if (res.ok) {
-      alert("Habit Added Successfully");
-      setFormData({
-        habit: "",
-        description: "",
-        priority: "low",
-        LastDate: ""
+    try {
+      await apiRequest("/api/habits", {
+        method: "POST",
+        body: JSON.stringify(formData),
       });
-    } else {
-      const errorData = await res.json();
-      alert("Failed to add habit: " + errorData.message);
-    }
-  } catch (e) {
-    alert("Error: " + e.message);
-  }
-};
 
+      setFeedback({ type: "success", message: "Habit added successfully." });
+      setFormData({
+        title: "",
+        description: "",
+        category: "General",
+        priority: "low",
+        startDate: todayLocalDate(),
+      });
+    } catch (err) {
+      setFeedback({ type: "error", message: err.message });
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <div className="form">
       <form onSubmit={handleSubmit}>
-        <h1>Add Habit</h1>
+        <h1>Add Daily Habit</h1>
 
-        <label htmlFor="habit">Habit:</label>
+        {feedback.message && (
+          <p style={{ color: feedback.type === "error" ? "#b10000" : "#08982a", marginBottom: "12px" }}>
+            {feedback.message}
+          </p>
+        )}
+
+        <label htmlFor="title">Habit:</label>
         <input
           type="text"
-          name="habit"
-          id="habit"
-          value={formData.habit}
+          name="title"
+          id="title"
+          value={formData.title}
           onChange={handleChange}
           required
         />
@@ -88,6 +80,15 @@ function AddForm() {
           name="description"
           id="description"
           value={formData.description}
+          onChange={handleChange}
+        />
+
+        <label htmlFor="category">Category:</label>
+        <input
+          type="text"
+          name="category"
+          id="category"
+          value={formData.category}
           onChange={handleChange}
         />
 
@@ -103,16 +104,16 @@ function AddForm() {
           <option value="high">High</option>
         </select>
 
-        <label htmlFor="LastDate">Deadline:</label>
+        <label htmlFor="startDate">Start Date:</label>
         <input
           type="date"
-          name="LastDate"
-          id="LastDate"
-          value={formData.LastDate}
+          name="startDate"
+          id="startDate"
+          value={formData.startDate}
           onChange={handleChange}
         />
 
-        <input type="submit" value="+ Add Habit" />
+        <input type="submit" value={submitting ? "Adding..." : "+ Add Habit"} disabled={submitting} />
       </form>
     </div>
   );
